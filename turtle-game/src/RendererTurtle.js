@@ -304,7 +304,7 @@ export class RendererTurtleMethods {
     const centerY = 2;
     const innerRadius = 5.7;
 
-    ctx.fillStyle = "rgba(92, 142, 72, 0.68)";
+    ctx.fillStyle = "#20b458";
     ctx.strokeStyle = CONFIG.colors.turtleShellSeam;
     ctx.lineWidth = 1.55;
     ctx.beginPath();
@@ -358,8 +358,32 @@ export class RendererTurtleMethods {
     ctx.strokeStyle = CONFIG.colors.turtleOutline;
     ctx.lineWidth = 1.45;
     ctx.beginPath();
-    ctx.ellipse(0, -15.2, 7.8, 7.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -15.4, 9.2, 8.6, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+
+    // Two highlights in each eye keep the face readable even on dense boards.
+    for (const side of [-1, 1]) {
+      const x = side * 4.3;
+      ctx.fillStyle = "#12333d";
+      ctx.beginPath();
+      ctx.ellipse(x, -16.8, 2.1, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "white";
+      ctx.beginPath();
+      ctx.arc(x - .5, -17.7, .8, 0, Math.PI * 2);
+      ctx.arc(x + .6, -16.2, .32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff9876";
+      ctx.beginPath();
+      ctx.ellipse(side * 5.5, -13.3, 1.65, .95, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-2.4, -13.6);
+    ctx.quadraticCurveTo(0, -10.8, 2.4, -13.6);
+    ctx.strokeStyle = "#244435";
+    ctx.lineWidth = 1;
     ctx.stroke();
     ctx.restore();
   }

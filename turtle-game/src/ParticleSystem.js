@@ -36,7 +36,8 @@ export class ParticleSystem {
         vx: (Math.random() - 0.5) * 4,
         vy: (Math.random() - 0.5) * 4 - 2,
         radius: Math.random() * 5 + 3,
-        color: `hsl(${Math.random() * 60 + 320}, 90%, 75%)`,
+        color: ["#ff6259", "#ffce52", "#ecfffa", "#ff9c92"][i % 4],
+        petal: i % 2 === 0,
         alpha: 1
       });
     }
@@ -82,7 +83,12 @@ export class ParticleSystem {
       ctx.globalAlpha = particle.alpha;
       ctx.fillStyle = particle.color;
       ctx.beginPath();
-      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      if (particle.petal) {
+        ctx.ellipse(particle.x, particle.y, particle.radius * .6,
+          particle.radius * 1.4, particle.vx + particle.alpha * 4, 0, Math.PI * 2);
+      } else {
+        ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      }
       ctx.fill();
     });
 

@@ -186,11 +186,11 @@ export class Renderer {
     ctx.save();
     ctx.translate(x, y);
     if (tile.tutorialTarget) {
-      ctx.strokeStyle = "#fff8e8";
+      ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 5;
       this.drawHexShape(ctx, radius * 0.94);
       ctx.stroke();
-      ctx.strokeStyle = "#155963";
+      ctx.strokeStyle = "#c93449";
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.translate(0, -radius * 0.42);
@@ -203,9 +203,9 @@ export class Renderer {
       ctx.lineTo(-13, -9);
       ctx.lineTo(-7, -9);
       ctx.closePath();
-      ctx.fillStyle = "#155963";
+      ctx.fillStyle = "#c93449";
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "#fff8e8";
+      ctx.strokeStyle = "#ffffff";
       ctx.stroke();
       ctx.fill();
     } else {
@@ -217,9 +217,9 @@ export class Renderer {
       } else {
         ctx.rect(-size, -size, size * 2, size * 2);
       }
-      ctx.fillStyle = tile.source ? "#155963" : "#754820";
+      ctx.fillStyle = tile.source ? "#075bab" : "#c93449";
       ctx.fill();
-      ctx.strokeStyle = "#fff8e8";
+      ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.beginPath();
@@ -425,9 +425,7 @@ export class Renderer {
     ctx.translate(state.x, state.y - state.lift);
     ctx.scale(state.actionScale, state.actionScale);
 
-    if (state.tile.landmark === "shrub") {
-      this.drawShrub(ctx, state.tile, radius);
-    } else if (state.tile.landmark === "lantern") {
+    if (state.tile.landmark === "lantern") {
       const layout = this.getLandmarkLayout(state.tile, radius);
 
       if (victoryTourActive) {

@@ -36,8 +36,6 @@ export class UIController {
     this.starSlots = Array.from(
       this.starResult.querySelectorAll("[data-star-slot]")
     );
-    this.completionBeach = this.overlay.querySelector(".completion-beach");
-    this.waveNoise = this.overlay.querySelector("[data-wave-noise]");
     this.completionReadyTimer = null;
 
     this.nextButton = document.getElementById("next-lvl-btn");
@@ -61,7 +59,7 @@ export class UIController {
       document.querySelectorAll("[data-mode-panel]")
     );
     this.footerDivider = this.gameMenuCard.querySelector(
-      ".storybook-footer-divider"
+      ".footer-divider"
     );
 
     this.usernameInput = document.getElementById("username-input");
@@ -329,12 +327,12 @@ export class UIController {
   }
 
   updateLevel(level) {
-    this.levelLabel.innerText = "🐢 Ada Seviyesi:";
+    this.levelLabel.innerText = "Ada";
     this.levelValue.innerText = String(level);
   }
 
   updateSprintHeader(index, total) {
-    this.levelLabel.innerText = "∞ Sprint:";
+    this.levelLabel.innerText = "Sprint";
     this.levelValue.innerText = `${index}/${total}`;
   }
 
@@ -348,12 +346,15 @@ export class UIController {
   }
 
   updateSound(enabled) {
-    this.soundToggle.innerText = enabled ? "🎵 Ses: Açık" : "🔇 Ses: Kapalı";
+    const action = enabled ? "Sesi kapat" : "Sesi aç";
+    this.soundToggle.title = action;
+    this.soundToggle.setAttribute("aria-label", action);
+    this.soundToggle.setAttribute("aria-pressed", String(enabled));
   }
 
   updateFullscreen(isFullscreen) {
     this.fullscreenButton.classList.toggle("active", isFullscreen);
-    this.fullscreenButton.innerText = isFullscreen ? "⇲" : "⛶";
+    this.fullscreenButton.title = isFullscreen ? "Tam ekrandan çık" : "Tam ekran";
     this.fullscreenButton.setAttribute(
       "aria-label",
       isFullscreen ? "Tam ekrandan çık" : "Tam ekran"
@@ -364,7 +365,7 @@ export class UIController {
     const steps = {
       1: ["İşaretli karoya dokun", "Her dokunuş karoyu 60° döndürür. Okun gösterdiği kanalı çevir."],
       2: ["Su kaynaktan başlar", "↑ işareti kaynağı gösterir. Ona bağlı kanallarda su ilerler."],
-      3: ["Bütün adayı canlandır", "⚑ hedefe ulaş; tüm kanalları bağla ve açık uç bırakma."]
+      3: ["Bütün adayı canlandır", "⚑ Hedefe ulaş, tüm kanalları bağla ve açık uç bırakma."]
     };
     const safeStep = steps[step] ? step : 1;
     this.tutorialStep.textContent = `İLK AKIŞ · ${safeStep}/3`;
@@ -379,7 +380,7 @@ export class UIController {
     this.tutorialCallout.classList.remove("active", "nudge");
     this.tutorialStep.textContent = "ADA REHBERİ";
     this.tutorialTitle.textContent = "Suyu kaynaktan hedefe ulaştır";
-    this.tutorialDescription.textContent = "Tüm kanalları bağla; açık uç bırakma.";
+    this.tutorialDescription.textContent = "Tüm kanalları bağla. Açık uç bırakma.";
     this.tutorialNextButton.hidden = true;
   }
 
@@ -405,13 +406,14 @@ export class UIController {
   }
 
   showAuthMenu(message = "") {
+    this.mainMenuOverlay.classList.remove("sprint-open");
     this.authCard.classList.remove("hidden");
     this.gameMenuCard.classList.add("hidden");
     this.hideLevelSelect();
     this.hideRecords();
     this.showMainMenu();
     this.setAuthMessage(message);
-    this.usernameInput.focus();
+    if (window.matchMedia?.("(pointer: fine)").matches) this.usernameInput.focus({ preventScroll: true });
   }
 
   showMenuMode(mode = "story") {
@@ -430,6 +432,7 @@ export class UIController {
     });
 
     this.gameMenuCard.dataset.activeMode = activeMode;
+    this.mainMenuOverlay?.classList.toggle("sprint-open", activeMode === "endless");
     this.gameMenuCard.classList.toggle("future-mode-active", !storyActive);
     this.restartGameButton.classList.toggle("hidden", !storyActive);
     this.footerDivider.classList.toggle("hidden", !storyActive);
@@ -438,10 +441,10 @@ export class UIController {
     this.authCard.classList.add("hidden");
     this.gameMenuCard.classList.remove("hidden");
 
-    this.currentUserLabel.innerText = String(username || "Oyuncu").toUpperCase();
-    this.savedLevelLabel.innerText = `ADA ${level}`;
+    this.currentUserLabel.innerText = String(username || "Oyuncu");
+    this.savedLevelLabel.innerText = `Ada ${level}`;
     this.completedLevelLabel.innerText = `${completedCount} bölüm tamamlandı`;
-    this.continueGameButton.innerText = "DEVAM ET";
+    this.continueGameButton.innerText = "Devam et";
     this.continueGameButton.setAttribute(
       "aria-label",
       `Devam et, Ada ${level}`
@@ -660,10 +663,10 @@ export class UIController {
       <div class="record-sprint-row"><div><strong>${this.escapeHtml(record.boardLabel)}</strong><small>${this.escapeHtml(record.difficultyLabel)} - v${this.formatRecordInteger(record.generatorVersion)}</small></div><div>${this.escapeHtml(record.username)}</div><div>${this.formatRecordInteger(record.totalMoves)}</div><div>${this.formatDuration(record.totalTimeSeconds)}</div></div>
     `).join("") : '<div class="records-empty">Hen\u00fcz Antrenman Sprint kayd\u0131 yok.</div>';
     const rankedRows = daily.length ? daily.map((record) => `
-      <div class="record-sprint-row"><div><strong>Bugun${record.provisional ? " *" : ""}</strong><small>${this.formatRecordInteger(record.weighted_points)} puan - ${this.formatRecordInteger(record.stars)} yildiz</small></div><div>${this.escapeHtml(record.username)}</div><div>${this.formatRecordInteger(record.moves)}</div><div>${this.formatDuration(Math.floor((record.elapsed_ms || 0) / 1000))}</div></div>
+      <div class="record-sprint-row"><div><strong>Bugün${record.provisional ? " *" : ""}</strong><small>${this.formatRecordInteger(record.weighted_points)} puan - ${this.formatRecordInteger(record.stars)} yıldız</small></div><div>${this.escapeHtml(record.username)}</div><div>${this.formatRecordInteger(record.moves)}</div><div>${this.formatDuration(Math.floor((record.elapsed_ms || 0) / 1000))}</div></div>
     `).join("") : '<div class="records-empty">Bug\u00fcn tamamlanm\u0131\u015f dereceli ko\u015fu yok.</div>';
     const monthlyRows = monthly.length ? monthly.map((record) => `
-      <div class="record-sprint-row"><div><strong>${this.formatRecordInteger(record.weighted_points)} puan</strong><small>${this.formatRecordInteger(record.completed_days)} g\u00fcn - ${this.formatRecordInteger(record.stars)} yildiz</small></div><div>${this.escapeHtml(record.username)}</div><div>${this.formatRecordInteger(record.moves)}</div><div>${this.formatDuration(Math.floor((record.elapsed_ms || 0) / 1000))}</div></div>
+      <div class="record-sprint-row"><div><strong>${this.formatRecordInteger(record.weighted_points)} puan</strong><small>${this.formatRecordInteger(record.completed_days)} g\u00fcn - ${this.formatRecordInteger(record.stars)} yıldız</small></div><div>${this.escapeHtml(record.username)}</div><div>${this.formatRecordInteger(record.moves)}</div><div>${this.formatDuration(Math.floor((record.elapsed_ms || 0) / 1000))}</div></div>
     `).join("") : '<div class="records-empty">Bu ay kesinle\u015fmi\u015f dereceli sonu\u00e7 yok.</div>';
 
     this.recordsList.innerHTML = `
@@ -735,7 +738,6 @@ export class UIController {
       slot.classList.toggle("earned", index < earnedStars);
     });
 
-    this.configureCompletionWave();
     this.overlay.classList.toggle("minimum-clear", minimumClear);
 
     if (result.mode === "endless") {
@@ -815,49 +817,6 @@ export class UIController {
       this.overlay.classList.add("is-ready");
       this.completionReadyTimer = null;
     }, readyDelay);
-  }
-
-  configureCompletionWave() {
-    const randomBetween = (min, max) => min + Math.random() * (max - min);
-    const waveTilt = randomBetween(-1.05, 0.9);
-    const foamDrift = randomBetween(-18, 18);
-    const runoffSkew = randomBetween(-2.2, 2.2);
-
-    this.completionBeach.style.setProperty(
-      "--wave-surge",
-      `${randomBetween(56, 63).toFixed(2)}%`
-    );
-    this.completionBeach.style.setProperty(
-      "--wave-tilt",
-      `${waveTilt.toFixed(2)}deg`
-    );
-    this.completionBeach.style.setProperty(
-      "--wave-counter-tilt",
-      `${(-waveTilt * 0.45).toFixed(2)}deg`
-    );
-    this.completionBeach.style.setProperty(
-      "--foam-drift",
-      `${foamDrift.toFixed(1)}px`
-    );
-    this.completionBeach.style.setProperty(
-      "--foam-drift-reverse",
-      `${(-foamDrift * 0.4).toFixed(1)}px`
-    );
-    this.completionBeach.style.setProperty(
-      "--runoff-skew",
-      `${runoffSkew.toFixed(2)}deg`
-    );
-    this.completionBeach.style.setProperty(
-      "--runoff-counter-skew",
-      `${(-runoffSkew * 0.4).toFixed(2)}deg`
-    );
-
-    if (this.waveNoise) {
-      this.waveNoise.setAttribute(
-        "seed",
-        String(Math.floor(randomBetween(2, 97)))
-      );
-    }
   }
 
   renderStarfishRating(count) {
