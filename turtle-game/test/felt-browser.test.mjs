@@ -140,10 +140,11 @@ test("Chrome exercises the felt menu, board and tutorial at six viewport sizes",
       server = await preview({ ...config, preview: { host: "127.0.0.1", port: 41237, open: false } });
       const { port } = server.httpServer.address();
       const flags = ["--headless", "--disable-gpu", "--no-first-run", "--disable-background-networking",
-        "--user-data-dir=" + join(temp, "profile"), "--virtual-time-budget=2000", "--dump-dom"];
+        "--user-data-dir=" + join(temp, "profile"), "--dump-dom"];
       if (process.env.GITHUB_ACTIONS) flags.push("--no-sandbox");
-      const { stdout } = await promisify(execFile)(chrome, [...flags,
+      const { stdout, stderr } = await promisify(execFile)(chrome, [...flags,
         `http://127.0.0.1:${port}/check.html`], { timeout: 50000 });
+      assert.ok(stdout, stderr.slice(-1200));
       assert.equal(stdout.match(/data-result="passed"/g)?.length, sizes.length, stdout.slice(0, 1200));
     } finally {
       server?.httpServer.close();
