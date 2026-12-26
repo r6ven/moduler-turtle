@@ -19,7 +19,7 @@ function exercise(game, hexToPixel) {
     const rect = element.getBoundingClientRect();
     const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
     check(rect.width > 0 && rect.top >= -1 && rect.bottom <= innerHeight + 1 &&
-      rect.left >= -1 && rect.right <= innerWidth + 1 && element.contains(hit), selector + " unreachable");
+      rect.left >= -1 && rect.right <= innerWidth + 1 && element.contains(hit), selector + " unreachable " + [rect.left, rect.top, rect.width, rect.height, hit?.id].join(","));
     return element;
   };
   game.finishStartupLoading = () => {};
@@ -31,6 +31,9 @@ function exercise(game, hexToPixel) {
   game.auth.hasCurrentUser = () => true;
   game.auth.getCurrentUsername = () => "test";
   game.openMenu();
+  visible(".player summary").click();
+  visible("#logout-btn");
+  visible(".player summary").click();
   visible("#levels-btn");
   visible("#records-btn");
   visible('[data-menu-mode="endless"]').click();
