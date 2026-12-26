@@ -1,3 +1,4 @@
+import { TurtleWardrobe } from "./TurtleWardrobe.js";
 import { CONFIG } from "./config.js";
 import { tileKey } from "./HexMath.js";
 import { AudioSystem } from "./AudioSystem.js";
@@ -129,6 +130,7 @@ export class Game {
     this.renderer = new Renderer(this.canvas, this.ctx);
     this.turtle = new Turtle();
     this.ui = new UIController();
+    this.ui.wardrobe = new TurtleWardrobe(this.progress, this.turtle, this.ui.loadingScreen.turtleAnimator);
 
     this.applyQualityProfile(this.getInitialQuality(), { resize: false });
 
@@ -1271,7 +1273,8 @@ export class Game {
   async confirmReset() {
     this.audio.init();
 
-    await this.progress.resetAll();
+    const reset = await this.progress.resetAll();
+    if (reset?.ok) this.ui.wardrobe.sync(this.auth.getCurrentUsername(), true);
 
     this.level = 1;
     this.generateLevel();
@@ -1966,6 +1969,7 @@ export class Game {
     }
 
     this.turtle.update();
+    if (this.menuOpen || this.levelCompleted) this.ui.wardrobe.draw(timestamp);
     this.particles.update(deltaMs);
     this.updateTutorialHighlight();
 

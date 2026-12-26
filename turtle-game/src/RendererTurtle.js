@@ -1,3 +1,4 @@
+import { drawRig, turtlePose, turtleSheet } from "./TurtleRig.js";
 import { pixelToHex, tileKey } from "./HexMath.js";
 
 const circle = Math.PI * 2;
@@ -44,9 +45,9 @@ export class RendererTurtleMethods {
   }
 
   drawTurtle(ctx, turtle, hexRadius, flowState) {
-    const t = this.reducedMotion ? 0 : turtle.animTime;
-    const jump = turtle.isCelebrating() ? Math.abs(Math.sin(t * 8)) * 5 : 0;
-    const scale = hexRadius / 45;
+    const pose = turtlePose(turtle, this.reducedMotion);
+    const jump = pose.bounce * 5;
+    const scale = hexRadius / 39;
     const direction = Math.cos(turtle.angle) < 0 ? -1 : 1;
     if (!this.reducedMotion && this.getTurtleFlowStatus(turtle, hexRadius, flowState)) {
       ctx.save();
@@ -68,13 +69,29 @@ export class RendererTurtleMethods {
     ctx.beginPath();
     ctx.ellipse(0, 10, 20 - jump, 6, 0, 0, circle);
     ctx.fill();
-    ctx.translate(0, Math.sin(2.8 * t) * 0.92 - jump);
-    ctx.rotate(0.18 * Math.sin(turtle.angle) * turtle.motionBlend);
-    this.drawGeometricTurtle(ctx, turtle);
+    if (!this.reducedMotion) {
+      ctx.rotate(direction * 0.25 * Math.sin(turtle.angle) * turtle.motionBlend);
+    }
+    this.drawGeometricTurtle(ctx, turtle, pose);
     ctx.restore();
   }
 
-  drawGeometricTurtle(ctx, turtle) {
+  drawGeometricTurtle(ctx, turtle, pose = turtlePose(turtle, this.reducedMotion)) {
+    const id = turtle.skinId || "palamut";
+    const sheet = turtleSheet(id);
+    if (sheet?.complete && sheet.naturalWidth) {
+      ctx.save();
+      ctx.scale(0.46, 0.46);
+      ctx.translate(-1, 2);
+      drawRig(ctx, id, sheet, pose);
+      ctx.restore();
+      return;
+    }
+    // A small procedural fallback remains playable while a sheet downloads.
+    this.drawFallbackTurtle(ctx, turtle);
+  }
+
+  drawFallbackTurtle(ctx, turtle) {
     const t = this.reducedMotion ? 0 : turtle.animTime;
     const motion = this.reducedMotion ? 0 : turtle.motionBlend;
     const stride = Math.sin(10 * t) * motion;

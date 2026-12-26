@@ -7,6 +7,7 @@ const MAX_WAKE_TRAIL_POINTS = 12;
 
 export class Turtle {
   constructor() {
+    this.skinId = "palamut";
     this.q = 0;
     this.r = 0;
 
@@ -19,6 +20,7 @@ export class Turtle {
     this.targetAngle = 0;
     this.speed = 0.08;
 
+    this.strokePhase = 0;
     this.animFrame = 0;
     this.animTime = 0;
     this.motionBlend = 0;
@@ -35,6 +37,7 @@ export class Turtle {
     this.angle = 0;
     this.targetAngle = 0;
     this.speed = 0.08;
+    this.strokePhase = 0;
     this.animFrame = 0;
     this.animTime = 0;
     this.motionBlend = 0;
@@ -49,6 +52,7 @@ export class Turtle {
   syncToTile(hexRadius, instant = false) {
     const pos = hexToPixel(this.q, this.r, hexRadius);
 
+    this.strideRadius = hexRadius;
     this.targetX = pos.x;
     this.targetY = pos.y;
 
@@ -191,9 +195,16 @@ export class Turtle {
     this.animTime += deltaMs / 1000;
     this.animFrame += 0.05 * frameScale;
 
+    const distance = Math.hypot(this.x - previousX, this.y - previousY);
+    // Tie strokes to displacement. Cap cadence during quick victory hops
+    // and coast to rest as the turtle approaches the center of its tile.
+    const travel = distance / Math.max(1, this.strideRadius || 1);
+    const phaseDelta = Math.min(deltaMs * 0.019, travel * 3.5 + this.motionBlend * deltaMs * 0.005);
+    this.strokePhase = (this.strokePhase + phaseDelta) % (Math.PI * 2);
+
     this.updateWakeTrail(
       deltaMs,
-      Math.hypot(this.x - previousX, this.y - previousY),
+      distance,
       wasTravelling
     );
 

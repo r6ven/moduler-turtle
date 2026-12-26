@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Zen Kaplumbağa · Keçe Ormanı</title>
   <meta name="theme-color" content="#293016" />
+  <link rel="preload" href="/felt/turtles/palamut.webp" as="image" />
   <link rel="preload" href="/felt/title.webp" as="image" />
   <link rel="preload" href="/felt/clearing.webp" as="image" />
 </head>
@@ -80,7 +81,7 @@
 
   <div id="main-menu-overlay" class="active">
     <div id="auth-card" class="main-menu-card storybook-auth-menu">
-      <div class="felt-art"><img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" /></div>
+      <div class="felt-art"><img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" /><canvas class="menu-turtle" aria-hidden="true"></canvas></div>
       <div class="login-panel">
       <div class="auth-form">
         <input id="username-input" aria-label="Kullanıcı adı" class="auth-input" type="text" autocomplete="username" placeholder="Kullanıcı adı" maxlength="24" />
@@ -101,7 +102,7 @@
       </nav>
 
       <section id="story-mode-panel" class="menu-mode-panel" data-mode-panel="story">
-        <div class="felt-art"><img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" /></div>
+        <div class="felt-art"><img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" /><canvas class="menu-turtle" aria-hidden="true"></canvas></div>
         <div class="story-actions">
           <button type="button" id="continue-game-btn">Devam Et</button>
           <button type="button" id="levels-btn">Bölümler</button>
@@ -188,6 +189,10 @@
         <span class="future-mode-status">Günlük sistem hazırlanıyor</span>
       </section>
 
+      <div class="menu-tools">
+        <button id="wardrobe-btn" type="button" aria-haspopup="dialog" aria-controls="wardrobe">
+          Kaplumbağalar <span>★ <b id="story-stars">0</b></span>
+        </button>
       <details class="player">
         <summary><span id="current-user-label">Oyuncu</span> · <span id="saved-level-label">Ada 1</span></summary>
         <div class="account-actions">
@@ -205,8 +210,20 @@
         </div>
         </div>
       </details>
+      </div>
     </div>
   </div>
+  <dialog id="wardrobe" aria-labelledby="wardrobe-title">
+    <div class="wardrobe-content">
+      <header>
+        <h2 id="wardrobe-title">Kaplumbağalar</h2>
+        <strong id="wardrobe-stars"></strong>
+        <p id="wardrobe-help">Her adanın en iyi yıldızları sayılır. Seçim yapınca yıldızların azalmaz.</p>
+      </header>
+      <div id="turtle-options"></div>
+      <button id="wardrobe-close" type="button" class="menu-btn">Geri Dön</button>
+    </div>
+  </dialog>
   <div id="level-select-overlay">
     <div class="level-select-card">
       <h2>Bölümler</h2>
@@ -267,7 +284,7 @@
 
   <div id="completion-overlay" role="dialog" aria-labelledby="completion-title">
     <section class="completion-card">
-      <div class="winner" aria-hidden="true"></div>
+      <canvas class="winner" aria-hidden="true"></canvas>
       <header class="completion-heading">
         <h2 id="completion-title">
           <span id="completion-title-text">Harika bir uyum!</span>
@@ -283,6 +300,7 @@
         <span class="star-slot" data-star-slot="3"><i class="starfish" aria-hidden="true"></i></span>
       </div>
 
+      <button type="button" id="new-character" class="menu-btn" hidden></button>
       <button class="next-btn" id="next-lvl-btn">Sonraki Ada</button>
     </section>
   </div>

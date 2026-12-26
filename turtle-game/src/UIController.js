@@ -405,6 +405,7 @@ export class UIController {
   }
 
   showAuthMenu(message = "") {
+    this.wardrobe?.sync("");
     this.authCard.classList.remove("hidden");
     this.gameMenuCard.classList.add("hidden");
     this.hideLevelSelect();
@@ -435,6 +436,7 @@ export class UIController {
     this.footerDivider.classList.toggle("hidden", !storyActive);
   }
   showGameMenu(username, level, completedCount = 0) {
+    this.wardrobe?.sync(username);
     this.authCard.classList.add("hidden");
     this.gameMenuCard.classList.remove("hidden");
 
@@ -722,6 +724,7 @@ export class UIController {
   }
 
   showCompletion(result) {
+    this.wardrobe?.showResult(result);
     const earnedStars = Math.max(0, Math.min(3, Number(result.stars) || 0));
     const minimumClear = Number(result.moves) === Number(result.minimumMoves) &&
       Number(result.hintsUsed || 0) === 0;

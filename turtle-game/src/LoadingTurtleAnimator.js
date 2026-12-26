@@ -1,3 +1,4 @@
+import { turtleSheet } from "./TurtleRig.js";
 import { RendererTurtleMethods } from "./RendererTurtle.js";
 
 const MAX_PIXEL_RATIO = 2;
@@ -21,7 +22,20 @@ export class LoadingTurtleAnimator {
     };
     this.drawFrame = this.drawFrame.bind(this);
 
+    this.renderer.reducedMotion = this.reducedMotion;
+    this.setCharacter("palamut");
     this.start();
+  }
+
+  setCharacter(skinId) {
+    this.turtle.skinId = skinId;
+    const sheet = turtleSheet(skinId);
+    if (this.reducedMotion && sheet && !sheet.complete) {
+      sheet.addEventListener("load", () => {
+        if (this.turtle.skinId === skinId) this.canvases.forEach(canvas => this.drawCanvas(canvas));
+      }, { once: true });
+    }
+    if (this.reducedMotion) this.canvases.forEach(canvas => this.drawCanvas(canvas));
   }
 
   start() {

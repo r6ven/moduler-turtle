@@ -45,6 +45,18 @@ function exercise(game, hexToPixel) {
   game.auth.getCurrentUsername = () => "test";
   game.openMenu();
   checkScene("#game-menu-card");
+  visible("#wardrobe-btn").click();
+  const option = id => '[data-skin="' + id + '"]';
+  check(visible(option("gelincik")).disabled && visible(option("fener")).disabled, "locked characters");
+  visible("#wardrobe-close").click();
+  game.auth.getCurrentUsername = () => "Demo";
+  game.openMenu();
+  for (const id of ["palamut", "gelincik", "fener"]) {
+    visible("#wardrobe-btn").click();
+    visible(option(id)).click();
+    check(game.turtle.skinId === id && !get("#wardrobe").open, "demo selection " + id);
+    check(game.ui.loadingScreen.turtleAnimator.turtle.skinId === id, "loading selection");
+  }
   game.ui.showLevelSelect([]);
   checkScene(".level-select-card");
   visible("#level-select-back-btn").click();
@@ -62,6 +74,7 @@ function exercise(game, hexToPixel) {
   get('[data-menu-mode="story"]').click();
   visible("#continue-game-btn").click();
   check(getComputedStyle(get("#game-container")).backgroundImage.includes("forest.webp"), "board mat missing");
+  check(game.turtle.skinId === "fener", "selected character lost on continue");
   visible("#menu-btn");
   visible("#sound-toggle").click();
   check(get("#sound-toggle").getAttribute("aria-pressed") === "false", "sound");
@@ -81,6 +94,14 @@ function exercise(game, hexToPixel) {
     turtle: game.turtle, particleSystem: game.particles });
   game.ui.showCompletion({ stars: 3, moves: 4, targetMoves: 5, minimumMoves: 4, timeSeconds: 10 });
   check(get("#star-result").querySelectorAll(".earned").length === 3, "reward");
+  game.ui.hideCompletion();
+  game.auth.getCurrentUsername = () => "test";
+  game.ui.wardrobe.sync("test");
+  game.progress.bestByLevel = {1:{stars:3},2:{stars:3},3:{stars:3},4:{stars:3}};
+  game.ui.showCompletion({ mode:"story", stars:3, moves:4, targetMoves:5, minimumMoves:4, timeSeconds:10 });
+  check(!get("#new-character").hidden, "no unlock at 12");
+  get("#new-character").click();
+  check(game.turtle.skinId === "gelincik", "reward selection");
   game.ui.hideCompletion();
   visible("#menu-btn").click();
   visible("#continue-game-btn");
