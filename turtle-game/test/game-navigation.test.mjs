@@ -45,38 +45,25 @@ test("main menu hides the game canvas", async () => {
   );
 });
 
-test("menu turtle uses independent image layers without the head sprout", async () => {
-  const [html, css] = await Promise.all([
-    readFile(new URL("../index.html", import.meta.url), "utf8"),
-    readFile(new URL("../src/style.css", import.meta.url), "utf8")
-  ]);
-  const layerSources = Array.from(
-    html.matchAll(/src="\/photos\/menu\/turtle-layers\/([^"]+)"/g),
-    (match) => match[1]
-  );
-  const expectedLayers = [
-    "menu-turtle-body.webp",
-    "menu-turtle-front-left.webp",
-    "menu-turtle-front-right.webp",
-    "menu-turtle-head.webp",
-    "menu-turtle-rear-left.webp",
-    "menu-turtle-rear-right.webp",
-    "menu-turtle-tail.webp"
-  ];
-  const layerStyles = css.slice(
-    css.indexOf(".turtle-core {"),
-    css.indexOf("@keyframes menu-turtle-hover")
-  );
-
-  assert.deepEqual([...new Set(layerSources)].sort(), expectedLayers);
-  assert.equal(layerSources.length, expectedLayers.length * 2);
-  assert.equal(
-    (html.match(/class="menu-turtle-layer turtle-core"[^>]*hidden/g) || []).length,
-    0
-  );
-  assert.doesNotMatch(html, /storybook-sprout/);
-  assert.doesNotMatch(layerStyles, /clip-path/);
+test("felt menu binds separate actions and ships every local fabric asset", async () => {
+  const read = (file) => readFile(new URL("../" + file, import.meta.url), "utf8");
+  const html = await read("index.html");
+  for (const id of ["continue-game-btn", "levels-btn", "records-btn", "hint-btn"]) {
+    assert.equal(html.split('id="' + id + '"').length, 2);
+    assert.ok(html.includes('<button type="button" id="' + id + '"'));
+  }
+  assert.equal(html.match(/class="felt-title"/g).length, 2);
+  const sources = [html, await read("src/style.css"), await read("src/gameplay.css"),
+    await read("src/Renderer.js")].join("");
+  assert.doesNotMatch(sources, /turtle-layers|completion-lotus/);
+  const files = new Set([...sources.matchAll(/"\/(felt\/[^"]+)"/g)].map(match => match[1]));
+  assert.ok(files.has("felt/actions.webp") && files.has("felt/forest.webp"));
+  for (const file of files) {
+    const bytes = await readFile(new URL("../public/" + file, import.meta.url));
+    assert.equal(bytes.toString("ascii", 0, 4), file.endsWith(".woff") ? "wOFF" : "RIFF");
+  }
 });
+
 test("level 1 tutorial is restored when the level is replayed", () => {
   const targetKey = "0,1";
   const game = {

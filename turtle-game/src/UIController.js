@@ -36,8 +36,6 @@ export class UIController {
     this.starSlots = Array.from(
       this.starResult.querySelectorAll("[data-star-slot]")
     );
-    this.completionBeach = this.overlay.querySelector(".completion-beach");
-    this.waveNoise = this.overlay.querySelector("[data-wave-noise]");
     this.completionReadyTimer = null;
 
     this.nextButton = document.getElementById("next-lvl-btn");
@@ -150,6 +148,7 @@ export class UIController {
 
     this.menuModeTabs.forEach((button) => {
       button.addEventListener("click", () => {
+        this.gameMenuCard.querySelector(".player").open = false;
         this.showMenuMode(button.dataset.menuMode);
       });
     });
@@ -329,12 +328,12 @@ export class UIController {
   }
 
   updateLevel(level) {
-    this.levelLabel.innerText = "🐢 Ada Seviyesi:";
+    this.levelLabel.innerText = "Ada";
     this.levelValue.innerText = String(level);
   }
 
   updateSprintHeader(index, total) {
-    this.levelLabel.innerText = "∞ Sprint:";
+    this.levelLabel.innerText = "Sprint";
     this.levelValue.innerText = `${index}/${total}`;
   }
 
@@ -348,7 +347,8 @@ export class UIController {
   }
 
   updateSound(enabled) {
-    this.soundToggle.innerText = enabled ? "🎵 Ses: Açık" : "🔇 Ses: Kapalı";
+    this.soundToggle.setAttribute("aria-pressed", String(enabled));
+    this.soundToggle.setAttribute("aria-label", enabled ? "Sesi kapat" : "Sesi aç");
   }
 
   updateFullscreen(isFullscreen) {
@@ -362,16 +362,16 @@ export class UIController {
 
   showTutorial(step = 1) {
     const steps = {
-      1: ["İşaretli karoya dokun", "Her dokunuş karoyu 60° döndürür. Okun gösterdiği kanalı çevir."],
-      2: ["Su kaynaktan başlar", "↑ işareti kaynağı gösterir. Ona bağlı kanallarda su ilerler."],
-      3: ["Bütün adayı canlandır", "⚑ hedefe ulaş; tüm kanalları bağla ve açık uç bırakma."]
+      1: ["İşaretli karoya dokun", "Her dokunuş taşı 60° döndürür."],
+      2: ["Su kaynaktan başlar", "Gölete bağlı örgü yollar maviye döner."],
+      3: ["Bütün adayı canlandır", "Gelincik dahil tüm yolları birleştir."]
     };
     const safeStep = steps[step] ? step : 1;
     this.tutorialStep.textContent = `İLK AKIŞ · ${safeStep}/3`;
     this.tutorialTitle.textContent = steps[safeStep][0];
     this.tutorialDescription.textContent = steps[safeStep][1];
     this.tutorialNextButton.hidden = safeStep === 1;
-    this.tutorialNextButton.textContent = safeStep === 3 ? "Oynamaya devam et" : "Sonraki";
+    this.tutorialNextButton.textContent = safeStep === 3 ? "Devam et" : "Sonraki";
     this.tutorialCallout.classList.add("active");
   }
 
@@ -411,7 +411,7 @@ export class UIController {
     this.hideRecords();
     this.showMainMenu();
     this.setAuthMessage(message);
-    this.usernameInput.focus();
+    if (window.matchMedia?.("(pointer: fine)")?.matches) this.usernameInput.focus();
   }
 
   showMenuMode(mode = "story") {
@@ -441,7 +441,7 @@ export class UIController {
     this.currentUserLabel.innerText = String(username || "Oyuncu").toUpperCase();
     this.savedLevelLabel.innerText = `ADA ${level}`;
     this.completedLevelLabel.innerText = `${completedCount} bölüm tamamlandı`;
-    this.continueGameButton.innerText = "DEVAM ET";
+    this.gameMenuCard.querySelector(".player").open = false;
     this.continueGameButton.setAttribute(
       "aria-label",
       `Devam et, Ada ${level}`
@@ -735,7 +735,6 @@ export class UIController {
       slot.classList.toggle("earned", index < earnedStars);
     });
 
-    this.configureCompletionWave();
     this.overlay.classList.toggle("minimum-clear", minimumClear);
 
     if (result.mode === "endless") {
@@ -793,12 +792,12 @@ export class UIController {
       if (this.completeExplanation) {
         this.completeExplanation.textContent = describeStoryResult(result);
       }
-      this.nextButton.innerText = "Sonraki Adaya Yüz";
+      this.nextButton.innerText = "Sonraki Ada";
     }
 
     this.starResult.setAttribute(
       "aria-label",
-      `${earnedStars} deniz yıldızı kazanıldı`
+      `${earnedStars} yıldız kazanıldı`
     );
 
     this.nextButton.disabled = true;
@@ -808,56 +807,13 @@ export class UIController {
 
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
       .matches;
-    const readyDelay = reducedMotion ? 120 : 4480;
+    const readyDelay = reducedMotion ? 120 : 1050;
 
     this.completionReadyTimer = window.setTimeout(() => {
       this.nextButton.disabled = false;
       this.overlay.classList.add("is-ready");
       this.completionReadyTimer = null;
     }, readyDelay);
-  }
-
-  configureCompletionWave() {
-    const randomBetween = (min, max) => min + Math.random() * (max - min);
-    const waveTilt = randomBetween(-1.05, 0.9);
-    const foamDrift = randomBetween(-18, 18);
-    const runoffSkew = randomBetween(-2.2, 2.2);
-
-    this.completionBeach.style.setProperty(
-      "--wave-surge",
-      `${randomBetween(56, 63).toFixed(2)}%`
-    );
-    this.completionBeach.style.setProperty(
-      "--wave-tilt",
-      `${waveTilt.toFixed(2)}deg`
-    );
-    this.completionBeach.style.setProperty(
-      "--wave-counter-tilt",
-      `${(-waveTilt * 0.45).toFixed(2)}deg`
-    );
-    this.completionBeach.style.setProperty(
-      "--foam-drift",
-      `${foamDrift.toFixed(1)}px`
-    );
-    this.completionBeach.style.setProperty(
-      "--foam-drift-reverse",
-      `${(-foamDrift * 0.4).toFixed(1)}px`
-    );
-    this.completionBeach.style.setProperty(
-      "--runoff-skew",
-      `${runoffSkew.toFixed(2)}deg`
-    );
-    this.completionBeach.style.setProperty(
-      "--runoff-counter-skew",
-      `${(-runoffSkew * 0.4).toFixed(2)}deg`
-    );
-
-    if (this.waveNoise) {
-      this.waveNoise.setAttribute(
-        "seed",
-        String(Math.floor(randomBetween(2, 97)))
-      );
-    }
   }
 
   renderStarfishRating(count) {
@@ -868,7 +824,7 @@ export class UIController {
     ).join("");
 
     return `
-      <span class="starfish-rating" aria-label="${safeCount} deniz yıldızı">
+      <span class="starfish-rating" aria-label="${safeCount} yıldız">
         ${starfish}
       </span>
     `;

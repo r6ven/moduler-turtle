@@ -13,10 +13,8 @@ export class Renderer {
     this.waterFlowPhase = 0;
     this.lastFrameTime = performance.now();
     this.tileSurfaceCache = new Map();
-    this.flowStreakCache = new Map();
-    this.surfaceTextureCache = new Map();
-    this.curvedTextureCache = new Map();
-    this.waterLayerSets = null;
+    this.motionPreference = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+    this.flowStarts = new Map();
     this.landmarkImages = this.createLandmarkImages();
     this.quality = CONFIG.performance.profiles.high;
     this.logicalWidth = canvas.width || 1;
@@ -45,13 +43,15 @@ export class Renderer {
     if (typeof Image === "undefined") return {};
 
     const sources = {
-      lantern: "/images/hex-ancient-lantern.webp"
+      cream: "/felt/cream.webp",
+      moss: "/felt/moss.webp"
     };
 
     return Object.fromEntries(
       Object.entries(sources).map(([name, source]) => {
         const image = new Image();
         image.decoding = "async";
+        image.onload = () => this.tileSurfaceCache.clear();
         image.src = source;
         return [name, image];
       })
@@ -86,9 +86,6 @@ export class Renderer {
     this.connectionCache.grid = null;
     this.connectionCache.dirty = true;
     this.tileSurfaceCache.clear();
-    this.flowStreakCache.clear();
-    this.surfaceTextureCache.clear();
-    this.curvedTextureCache.clear();
   }
 
   render({
@@ -103,6 +100,8 @@ export class Renderer {
     const deltaMs = Math.min(50, Math.max(4, now - this.lastFrameTime));
 
     this.lastFrameTime = now;
+    this.reducedMotion = this.motionPreference?.matches;
+    this.waterFlowPhase = this.reducedMotion ? 0 : this.waterFlowPhase + deltaMs * 0.001;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -135,41 +134,9 @@ export class Renderer {
 
     liftedTiles.sort((a, b) => a.liftWave - b.liftWave);
 
-    stableTiles.forEach((entry) => {
-      this.drawHexSurfaceLayer(ctx, entry, hexRadius, flowState);
-    });
-    stableTiles.forEach((entry) => {
-      this.drawHexWaterLayer(ctx, entry, hexRadius, grid, flowState);
-    });
-
-    liftedTiles.forEach((entry) => {
-      this.drawHexSurfaceLayer(ctx, entry, hexRadius, flowState);
-    });
-    liftedTiles.forEach((entry) => {
-      this.drawHexWaterLayer(ctx, entry, hexRadius, grid, flowState);
-    });
-
-    this.drawWaterPortals(
-      ctx,
-      [...stableTiles, ...liftedTiles],
-      hexRadius,
-      flowState
-    );
-
-    const detailEntries = [...stableTiles, ...liftedTiles];
-
-    detailEntries
-      .filter((entry) => !entry.tile.landmark)
-      .forEach((entry) => {
-        this.drawHexDetailLayer(ctx, entry, hexRadius, victoryTourActive);
-      });
-
-    detailEntries
-      .filter((entry) => entry.tile.landmark)
-      .sort((a, b) => a.y - b.y)
-      .forEach((entry) => {
-        this.drawHexDetailLayer(ctx, entry, hexRadius, victoryTourActive);
-      });
+    for (const entry of [...stableTiles, ...liftedTiles]) {
+      this.drawPatchTile(ctx, entry, hexRadius, flowState, victoryTourActive);
+    }
 
     this.drawTurtle(ctx, turtle, hexRadius, flowState);
     particleSystem.draw(ctx);
@@ -178,11 +145,11 @@ export class Renderer {
 
     ctx.restore();
 
-    this.waterFlowPhase += deltaMs * 0.0033;
+
   }
 
   drawBoardSign(ctx, { tile, x, y }, radius) {
-    if (!tile.source && !tile.sink && !tile.tutorialTarget) return;
+    if (!tile.tutorialTarget) return;
     ctx.save();
     ctx.translate(x, y);
     if (tile.tutorialTarget) {
@@ -190,7 +157,7 @@ export class Renderer {
       ctx.lineWidth = 5;
       this.drawHexShape(ctx, radius * 0.94);
       ctx.stroke();
-      ctx.strokeStyle = "#155963";
+      ctx.strokeStyle = "#83381b";
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.translate(0, -radius * 0.42);
@@ -203,35 +170,11 @@ export class Renderer {
       ctx.lineTo(-13, -9);
       ctx.lineTo(-7, -9);
       ctx.closePath();
-      ctx.fillStyle = "#155963";
+      ctx.fillStyle = "#83381b";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#fff8e8";
       ctx.stroke();
       ctx.fill();
-    } else {
-      const size = Math.max(9, Math.min(13, radius * 0.27));
-      ctx.translate(0, -radius * 0.64);
-      ctx.beginPath();
-      if (tile.source) {
-        ctx.arc(0, 0, size, 0, Math.PI * 2);
-      } else {
-        ctx.rect(-size, -size, size * 2, size * 2);
-      }
-      ctx.fillStyle = tile.source ? "#155963" : "#754820";
-      ctx.fill();
-      ctx.strokeStyle = "#fff8e8";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.beginPath();
-      if (tile.source) {
-        ctx.moveTo(0, 6); ctx.lineTo(0, -6);
-        ctx.moveTo(-4, -2); ctx.lineTo(0, -6); ctx.lineTo(4, -2);
-      } else {
-        ctx.moveTo(-4, 6); ctx.lineTo(-4, -6);
-        ctx.lineTo(5, -3); ctx.lineTo(-4, 0);
-      }
-      ctx.lineWidth = 2;
-      ctx.stroke();
     }
     ctx.restore();
   }
@@ -274,9 +217,6 @@ export class Renderer {
 
     if (this.connectionCache.grid !== grid) {
       this.tileSurfaceCache.clear();
-      this.flowStreakCache.clear();
-      this.surfaceTextureCache.clear();
-      this.curvedTextureCache.clear();
     }
 
     const keys = PuzzleValidator.calculateConnectedKeys(grid);
@@ -294,6 +234,23 @@ export class Renderer {
         return [key, order];
       })
     );
+
+    // Flow advances in graph order. Never replay old pulses on a new map.
+    const sameGrid = this.connectionCache.grid === grid;
+    const starts = new Map();
+    let first = Infinity;
+    for (const key of keys) {
+      if (!this.connectionCache.keys.has(key)) first = Math.min(first, depths.get(key));
+    }
+    for (const key of keys) {
+      if (!sameGrid || this.reducedMotion) continue;
+      if (!this.connectionCache.keys.has(key)) {
+        starts.set(key, this.waterFlowPhase + 0.09 + Math.min(0.5, (depths.get(key) - first) * 0.052));
+      } else if (this.flowStarts.has(key)) {
+        starts.set(key, this.flowStarts.get(key));
+      }
+    }
+    this.flowStarts = starts;
 
     this.connectionCache = {
       grid,
@@ -346,160 +303,52 @@ export class Renderer {
     return depths;
   }
 
-  getHexRenderState(entry, radius) {
-    const { tile, x, y } = entry;
-    const liftWave = tile.getLiftWave();
-    const lift = tile.active ? liftWave * 10 : 0;
-    const actionScale = tile.active ? 1 + liftWave * 0.032 : 1;
-    // A sub-pixel overlap prevents canvas anti-aliasing from opening bright
-    // seams between mathematically adjacent hexes.
-    const surfaceRadius = radius + 0.45;
-    const glowRadius = radius + tile.hintGlow * 12;
-
-    return {
-      tile,
-      x,
-      y,
-      liftWave,
-      lift,
-      actionScale,
-      surfaceRadius,
-      glowRadius
-    };
+  getHexRenderState({ tile }, radius) {
+    const wave = this.reducedMotion ? 0 : tile.getLiftWave();
+    const lift = radius * 0.15 * wave;
+    const scale = 1 + wave * 0.055;
+    const progress = tile.actionProgress;
+    // Keep the logical rotation and input cooldown in Tile untouched.
+    const turn = this.reducedMotion ? tile.rotation : tile.visualRotation
+      - wave * 0.17 * Math.cos(Math.PI * progress);
+    return { lift, scale, angle: turn * Math.PI / 3 };
   }
 
-  drawHexSurfaceLayer(ctx, entry, radius, flowState) {
-    const state = this.getHexRenderState(entry, radius);
-    const currentConnected = flowState.keys.has(
-      tileKey(state.tile.q, state.tile.r)
-    );
-
+  drawPatchTile(ctx, entry, radius, flowState, victoryTourActive) {
+    const { tile, x, y } = entry;
+    const { lift, scale, angle } = this.getHexRenderState(entry, radius);
     ctx.save();
-    ctx.translate(state.x, state.y - state.lift);
-    ctx.scale(state.actionScale, state.actionScale);
-
-    if (state.tile.hintGlow > 0) {
-      this.drawHexShape(ctx, state.glowRadius);
-      ctx.fillStyle = `rgba(255, 213, 79, ${state.tile.hintGlow * 0.18})`;
+    ctx.translate(x, y);
+    if (lift > 0) {
+      this.drawHexShape(ctx, radius * 1.04);
+      ctx.fillStyle = "#29140964";
       ctx.fill();
     }
-
-    this.drawTileSurface(
-      ctx,
-      state.surfaceRadius,
-      state.tile,
-      currentConnected
-    );
-    ctx.restore();
-  }
-
-  drawHexWaterLayer(ctx, entry, radius, grid, flowState) {
-    const state = this.getHexRenderState(entry, radius);
-
-    if (!state.tile.active) return;
-
+    ctx.translate(0, -lift);
+    ctx.scale(scale, scale);
     ctx.save();
-    ctx.translate(state.x, state.y - state.lift);
-    ctx.scale(state.actionScale, state.actionScale);
-
-    ctx.save();
-    this.drawHexShape(ctx, state.surfaceRadius);
-    ctx.clip();
-    this.drawWaterChannels(
-      ctx,
-      state.surfaceRadius,
-      state.tile,
-      grid,
-      flowState
-    );
-    ctx.restore();
-    ctx.restore();
-  }
-
-  drawHexDetailLayer(ctx, entry, radius, victoryTourActive = false) {
-    const state = this.getHexRenderState(entry, radius);
-
-    if (!state.tile.active && !state.tile.landmark) return;
-
-    ctx.save();
-    ctx.translate(state.x, state.y - state.lift);
-    ctx.scale(state.actionScale, state.actionScale);
-
-    if (state.tile.landmark === "shrub") {
-      this.drawShrub(ctx, state.tile, radius);
-    } else if (state.tile.landmark === "lantern") {
-      const layout = this.getLandmarkLayout(state.tile, radius);
-
-      if (victoryTourActive) {
-        this.drawLanternVictoryGlow(ctx, layout, radius);
-      }
-
-      this.drawLandmarkSprite(
-        ctx,
-        "lantern",
-        layout.size,
-        layout.x,
-        layout.y,
-        layout.anchorRatio
-      );
-    } else if (state.tile.active) {
-      this.drawFlower(ctx, state.tile);
+    ctx.rotate(angle);
+    this.drawTileSurface(ctx, radius, tile);
+    if (tile.active) {
+      this.drawHexShape(ctx, radius + 0.28);
+      ctx.clip();
+      this.drawWaterChannels(ctx, radius, tile, flowState);
     }
-
-    if (state.tile.active) {
-      this.drawSettleGlow(ctx, radius, state.tile);
+    ctx.restore();
+    if (tile.source || tile.sink) {
+      this.drawWaterPortal(ctx, radius, tile, victoryTourActive);
     }
-
-
+    const glow = Math.max(tile.hintGlow, this.reducedMotion ? 0 : tile.settleGlow * 0.62);
+    if (glow > 0) {
+      ctx.rotate(angle);
+      this.drawHexShape(ctx, radius * 0.94);
+      ctx.globalAlpha = Math.min(1, glow * 1.6);
+      ctx.strokeStyle = tile.hintGlow ? "#ffac0e" : "#fff6ce";
+      ctx.lineWidth = radius * 0.075;
+      ctx.stroke();
+    }
     ctx.restore();
   }
-
-
-  drawHexShape(ctx, radius) {
-    ctx.beginPath();
-    this.appendHexShape(ctx, radius);
-  }
-
-  appendHexShape(ctx, radius, offsetX = 0, offsetY = 0) {
-    for (let i = 0; i < 6; i += 1) {
-      const angle = (Math.PI / 3) * i - Math.PI / 6;
-      const hX = offsetX + radius * Math.cos(angle);
-      const hY = offsetY + radius * Math.sin(angle);
-
-      if (i === 0) {
-        ctx.moveTo(hX, hY);
-      } else {
-        ctx.lineTo(hX, hY);
-      }
-    }
-
-    ctx.closePath();
-  }
-
-  drawSettleGlow(ctx, radius, tile) {
-    if (tile.settleGlow <= 0.01) return;
-
-    const spread = (1 - tile.settleGlow) * 7;
-
-    ctx.save();
-    this.drawHexShape(ctx, radius + 1 + spread);
-    ctx.lineWidth = 2 + tile.settleGlow * 1.4;
-    ctx.strokeStyle = tile.flowerBloomed
-      ? CONFIG.colors.connectionGlow
-      : `rgba(255, 205, 86, ${tile.settleGlow * 0.34})`;
-    ctx.globalAlpha = tile.flowerBloomed
-      ? tile.settleGlow
-      : Math.min(1, tile.settleGlow * 0.75);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-
 }
 
-applyRendererMixins(
-  Renderer,
-  RendererSceneryMethods,
-  RendererWaterMethods,
-  RendererTurtleMethods
-);
+applyRendererMixins(Renderer, RendererSceneryMethods, RendererWaterMethods, RendererTurtleMethods);

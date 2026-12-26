@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Zen Kaplumbağa: Sonsuz Ada Bahçesi</title>
+  <title>Zen Kaplumbağa · Keçe Ormanı</title>
+  <meta name="theme-color" content="#293016" />
+  <link rel="preload" href="/felt/title.webp" as="image" />
+  <link rel="preload" href="/felt/forest.webp" as="image" />
 </head>
 <body>
   <div
@@ -14,51 +17,10 @@
     aria-live="polite"
     aria-busy="true"
   >
-    <div class="loading-paper-grain" aria-hidden="true"></div>
-    <div class="loading-stage" aria-hidden="true">
-      <div class="loader-scene loader-shell-scene">
-        <span class="loader-orbit orbit-one"></span>
-        <span class="loader-orbit orbit-two"></span>
-        <canvas
-          class="loader-game-turtle loader-shell-turtle"
-          data-loading-turtle
-        ></canvas>
-        <span class="loader-leaf leaf-one"></span>
-        <span class="loader-leaf leaf-two"></span>
-      </div>
-      <div class="loader-scene loader-ripple-scene">
-        <span class="loader-ripple ripple-one"></span>
-        <span class="loader-ripple ripple-two"></span>
-        <span class="loader-ripple ripple-three"></span>
-        <span class="loader-water-core"></span>
-        <canvas
-          class="loader-game-turtle loader-ripple-turtle"
-          data-loading-turtle
-        ></canvas>
-      </div>
-      <div class="loader-scene loader-sprout-scene">
-        <span class="loader-sun"></span>
-        <span class="loader-island"></span>
-        <span class="loader-stem"></span>
-        <span class="loader-sprout-leaf sprout-left"></span>
-        <span class="loader-sprout-leaf sprout-right"></span>
-        <span class="loader-ground-wave"></span>
-      </div>
-      <div class="loader-scene loader-channel-scene">
-        <svg viewBox="0 0 240 104" focusable="false">
-          <path class="loader-channel-bank" d="M24 72 C62 72 65 30 105 30 S153 74 216 74" />
-          <path class="loader-channel-water" d="M24 72 C62 72 65 30 105 30 S153 74 216 74" />
-          <path class="loader-channel-glint" d="M24 72 C62 72 65 30 105 30 S153 74 216 74" />
-        </svg>
-        <span class="loader-channel-node node-one"></span>
-        <span class="loader-channel-node node-two"></span>
-        <span class="loader-channel-node node-three"></span>
-      </div>
-    </div>
-    <div class="loading-copy">
-      <span class="loading-eyebrow">Sonsuz Ada Bahçesi</span>
-      <strong id="loading-message">Ada hazırlanıyor</strong>
-      <span class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="loading-stage">
+      <canvas data-loading-turtle aria-hidden="true"></canvas>
+      <div class="thread" aria-hidden="true"></div>
+      <strong id="loading-message">Orman hazırlanıyor</strong>
     </div>
   </div>
 
@@ -68,22 +30,27 @@
     <div id="ui-layer">
       <div class="top-cluster">
         <div class="top-bar">
+          <button type="button" id="menu-btn" class="hud-element icon-btn" aria-label="Menü">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+          </button>
           <div id="level-indicator" class="hud-element">
-            <span id="level-label">🐢 Ada Seviyesi:</span>
+            <span id="level-label">Ada</span>
             <span id="lvl-val">1</span>
           </div>
-
-          <div class="top-actions">
-            <button type="button" id="menu-btn" class="hud-element icon-btn">☰ Menü</button>
-            <button type="button" id="sound-toggle" class="hud-element icon-btn">🎵 Ses: Açık</button>
-            <button type="button" id="fullscreen-btn" class="fullscreen-btn" aria-label="Tam ekran">⛶</button>
-          </div>
+          <button type="button" id="sound-toggle" class="hud-element icon-btn" aria-label="Ses" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/>
+              <path class="waves" d="M16 8q4 4 0 8M19 4q7 8 0 16"/><path class="mute" d="M16 9l6 6m0-6-6 6"/></svg>
+          </button>
         </div>
-
         <div class="stats-bar">
-          <div id="move-counter" class="hud-element compact">👣 Hamle: <span id="move-val">0</span></div>
-          <div id="hint-counter" class="hud-element compact">✨ İpucu: <span id="hint-val">0</span></div>
-          <div id="time-counter" class="hud-element compact">⏱ Süre: <span id="time-val">00:00</span></div>
+          <div id="move-counter" class="hud-element">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14C1 7 8 5 8 13l-1 3H5zM6 20h1M16 8c0-8 8-7 5 0l-2 3h-3zM17 15h1"/></svg>
+            Hamle <span id="move-val">0</span>
+          </div>
+          <div id="time-counter" class="hud-element" aria-label="Süre">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><path d="M10 1h4M12 1v3M12 8v5l3 2M18 6l2-2"/></svg>
+            <span id="time-val">00:00</span>
+          </div>
         </div>
         <div class="guide-slot">
         <div id="tutorial-callout" class="tutorial-callout" role="status" aria-live="polite">
@@ -101,53 +68,32 @@
       </div>
 
       <div class="bottom-bar">
-        <div class="flow-legend" aria-label="Tahta işaretleri"><span><b>↑</b> Kaynak</span><span><b>⚑</b> Hedef</span></div>
-        <button type="button" id="hint-btn" class="hud-element">✨ Akış İpucu</button>
+        <div id="hint-counter" class="hud-element" aria-label="Kullanılan ipuçları" title="Kullanılan ipuçları">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16C9 13 5 13 5 8a7 7 0 0 1 14 0c0 5-4 5-4 8zM9 19h6m-4 3h2"/></svg>
+          <span id="hint-val">0</span>
+        </div>
+        <button type="button" id="hint-btn" aria-label="İpucu"><span>İpucu</span></button>
+        <button type="button" id="fullscreen-btn" class="hud-element icon-btn" aria-label="Tam ekran">⛶</button>
       </div>
     </div>
   </div>
 
   <div id="main-menu-overlay" class="active">
     <div id="auth-card" class="main-menu-card storybook-auth-menu">
-      <header class="storybook-brand">
-        <p class="storybook-eyebrow">Sonsuz Ada Bahçesi</p>
-        <div class="menu-turtle-motion" aria-hidden="true">
-          <img class="menu-turtle-layer turtle-core" src="/photos/menu/turtle-layers/menu-turtle-body.webp" alt="" />
-          <img class="menu-turtle-layer turtle-tail" src="/photos/menu/turtle-layers/menu-turtle-tail.webp" alt="" />
-          <img class="menu-turtle-layer turtle-head" src="/photos/menu/turtle-layers/menu-turtle-head.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin front-left" src="/photos/menu/turtle-layers/menu-turtle-front-left.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin front-right" src="/photos/menu/turtle-layers/menu-turtle-front-right.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin rear-left" src="/photos/menu/turtle-layers/menu-turtle-rear-left.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin rear-right" src="/photos/menu/turtle-layers/menu-turtle-rear-right.webp" alt="" />
-        </div>
-        <h1><span>Zen</span><span>Kaplumbağa</span></h1>
-      </header>
-
+      <img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" />
+      <div class="login-panel">
       <div class="auth-form">
-        <input id="username-input" class="auth-input" type="text" autocomplete="username" placeholder="Kullanıcı adı" maxlength="24" />
-        <input id="password-input" class="auth-input" type="password" autocomplete="current-password" placeholder="Şifre" maxlength="64" />
+        <input id="username-input" aria-label="Kullanıcı adı" class="auth-input" type="text" autocomplete="username" placeholder="Kullanıcı adı" maxlength="24" />
+        <input id="password-input" aria-label="Şifre" class="auth-input" type="password" autocomplete="current-password" placeholder="Şifre" maxlength="64" />
       </div>
 
       <button class="menu-btn primary" id="login-btn">Giriş Yap</button>
       <button class="menu-btn" id="register-btn">Yeni Kayıt Oluştur</button>
-      <div id="auth-message" class="auth-message"></div>
+      <div id="auth-message" class="auth-message" role="status"></div>
+      </div>
     </div>
 
     <div id="game-menu-card" class="main-menu-card storybook-game-menu hidden">
-      <header class="storybook-brand">
-        <p class="storybook-eyebrow">Sonsuz Ada Bahçesi</p>
-        <div class="menu-turtle-motion" aria-hidden="true">
-          <img class="menu-turtle-layer turtle-core" src="/photos/menu/turtle-layers/menu-turtle-body.webp" alt="" />
-          <img class="menu-turtle-layer turtle-tail" src="/photos/menu/turtle-layers/menu-turtle-tail.webp" alt="" />
-          <img class="menu-turtle-layer turtle-head" src="/photos/menu/turtle-layers/menu-turtle-head.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin front-left" src="/photos/menu/turtle-layers/menu-turtle-front-left.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin front-right" src="/photos/menu/turtle-layers/menu-turtle-front-right.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin rear-left" src="/photos/menu/turtle-layers/menu-turtle-rear-left.webp" alt="" />
-          <img class="menu-turtle-layer turtle-fin rear-right" src="/photos/menu/turtle-layers/menu-turtle-rear-right.webp" alt="" />
-        </div>
-        <h1><span>Zen</span><span>Kaplumbağa</span></h1>
-      </header>
-
       <nav class="menu-mode-switcher" aria-label="Oyun modu">
         <button class="menu-mode-tab active" type="button" data-menu-mode="story" aria-selected="true">Hikâye</button>
         <button class="menu-mode-tab" type="button" data-menu-mode="endless" aria-selected="false">Sonsuz</button>
@@ -155,49 +101,12 @@
       </nav>
 
       <section id="story-mode-panel" class="menu-mode-panel" data-mode-panel="story">
-        <div class="player-summary">
-        <img
-          class="menu-progress-frame-layer"
-          src="/photos/menu/menu-progress-frame.webp"
-          alt=""
-          aria-hidden="true"
-        />
-        <img
-          class="menu-island-badge-layer"
-          src="/photos/menu/menu-island-badge.webp"
-          alt=""
-          aria-hidden="true"
-        />
-        <div class="progress-summary">
-          <div class="progress-title-row">
-            <p id="current-user-label" class="player-name">Oyuncu</p>
-            <span aria-hidden="true">·</span>
-            <p id="saved-level-label">Ada 1</p>
-          </div>
-          <p id="completed-level-label">0 bölüm tamamlandı</p>
+        <img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" />
+        <div class="story-actions">
+          <button type="button" id="continue-game-btn">Devam Et</button>
+          <button type="button" id="levels-btn">Bölümler</button>
+          <button type="button" id="records-btn">Rekorlar</button>
         </div>
-      </div>
-
-      <button class="menu-btn primary storybook-primary-action" id="continue-game-btn">
-        Devam Et
-      </button>
-
-      <div class="menu-action-grid">
-        <button class="menu-btn storybook-secondary-action" id="levels-btn">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M32 7 48 18v25L32 56 16 43V18Z" />
-            <path d="M32 19v25M32 30c-7-7-11-6-13-5 2 7 6 10 13 10M32 28c7-7 11-6 13-5-2 7-6 10-13 10" />
-          </svg>
-          <span>Bölümler</span>
-        </button>
-        <button class="menu-btn storybook-secondary-action" id="records-btn">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M22 11h20v9c0 10-4 17-10 20-6-3-10-10-10-20Z" />
-            <path d="M22 16H12c0 11 5 17 14 17M42 16h10c0 11-5 17-14 17M32 40v10M22 54h20" />
-          </svg>
-          <span>Rekorlar</span>
-        </button>
-      </div>
       </section>
 
       <section id="endless-mode-panel" class="menu-mode-panel endless-mode-panel hidden" data-mode-panel="endless">
@@ -279,17 +188,23 @@
         <span class="future-mode-status">Günlük sistem hazırlanıyor</span>
       </section>
 
-      <div class="menu-footer-actions">
+      <details class="player">
+        <summary><span id="current-user-label">Oyuncu</span> · <span id="saved-level-label">Ada 1</span></summary>
+        <div class="account-actions">
+        <p id="completed-level-label">0 bölüm tamamlandı</p>
+        <div class="menu-footer-actions">
         <button class="menu-btn ghost danger-text" id="restart-game-btn">
           <span aria-hidden="true">↻</span>
           Kayıtları Sıfırla
         </button>
         <span class="storybook-footer-divider" aria-hidden="true"></span>
         <button class="menu-btn ghost" id="logout-btn">
-          <span aria-hidden="true">▯</span>
+
           Çıkış Yap
         </button>
-      </div>
+        </div>
+        </div>
+      </details>
     </div>
   </div>
   <div id="level-select-overlay">
@@ -350,59 +265,12 @@
     </div>
   </div>
 
-  <div id="completion-overlay">
-    <section class="completion-beach" role="dialog" aria-labelledby="completion-title">
-      <div class="completion-wet-sand" aria-hidden="true"></div>
-      <div class="completion-sea" aria-hidden="true"></div>
-      <svg class="completion-wave" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="shore-water-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#0d6178" />
-            <stop offset="0.58" stop-color="#1596a9" />
-            <stop offset="0.86" stop-color="#45c7c2" />
-            <stop offset="1" stop-color="#a9ead8" stop-opacity="0.9" />
-          </linearGradient>
-          <linearGradient id="shore-water-glass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#d5fff0" stop-opacity="0.04" />
-            <stop offset="0.5" stop-color="#eafff5" stop-opacity="0.28" />
-            <stop offset="1" stop-color="#9ce1d7" stop-opacity="0.06" />
-          </linearGradient>
-          <filter id="shore-foam-distortion" x="-12%" y="-80%" width="124%" height="260%">
-            <feTurbulence data-wave-noise type="fractalNoise" baseFrequency="0.012 0.075" numOctaves="2" seed="7" result="foam-noise" />
-            <feDisplacementMap in="SourceGraphic" in2="foam-noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-          <filter id="shore-foam-soften" x="-10%" y="-120%" width="120%" height="340%">
-            <feGaussianBlur stdDeviation="2.4 1.25" />
-          </filter>
-        </defs>
-
-        <g class="wave-mass">
-          <path class="wave-body" d="M-24,-8 H664 V218 C602,207 552,239 487,226 C425,214 390,251 319,232 C252,214 218,248 151,227 C91,208 42,239 -24,219 Z" />
-          <path class="wave-glass" d="M-30,63 C88,39 149,86 269,57 C391,27 480,86 670,48 L670,202 C562,181 502,221 408,202 C310,183 236,223 135,202 C76,190 24,207 -30,199 Z" />
-          <path class="wave-front-shadow" d="M-24,219 C42,239 91,208 151,227 C218,248 252,214 319,232 C390,251 425,214 487,226 C552,239 602,207 664,218" />
-          <path class="wave-foam-soft" d="M-24,218 C42,241 91,205 151,228 C218,251 252,211 319,233 C390,254 425,211 487,227 C552,242 602,204 664,219" />
-          <path class="wave-foam-core" d="M-24,218 C42,241 91,205 151,228 C218,251 252,211 319,233 C390,254 425,211 487,227 C552,242 602,204 664,219" />
-          <path class="wave-foam-fragments" d="M-18,223 C34,236 68,218 111,224 M138,231 C178,241 205,223 244,226 M278,237 C316,244 350,225 390,228 M423,232 C464,241 495,220 535,224 M566,230 C598,236 624,219 660,222" />
-          <g class="wave-spray">
-            <circle cx="42" cy="224" r="3.5" /><circle cx="67" cy="230" r="2" />
-            <circle cx="123" cy="219" r="2.6" /><circle cx="174" cy="235" r="3" />
-            <circle cx="237" cy="221" r="2" /><circle cx="286" cy="236" r="3.4" />
-            <circle cx="347" cy="230" r="2.2" /><circle cx="407" cy="239" r="2.8" />
-            <circle cx="463" cy="221" r="3.2" /><circle cx="522" cy="232" r="2" />
-            <circle cx="579" cy="218" r="2.7" /><circle cx="621" cy="228" r="3.3" />
-          </g>
-        </g>
-      </svg>
-      <div class="completion-backwash" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-      <div class="completion-afterwave" aria-hidden="true"></div>
-
+  <div id="completion-overlay" role="dialog" aria-labelledby="completion-title">
+    <section class="completion-card">
+      <div class="winner" aria-hidden="true"></div>
       <header class="completion-heading">
         <h2 id="completion-title">
-          <img class="completion-lotus" src="/images/completion-lotus.png" alt="" aria-hidden="true" />
           <span id="completion-title-text">Harika bir uyum!</span>
-          <img class="completion-lotus" src="/images/completion-lotus.png" alt="" aria-hidden="true" />
         </h2>
         <p id="complete-text">Kaplumbağa adadaki tüm su yollarını birleştirdi.</p>
         <p id="complete-goal" class="completion-goal"></p>
@@ -415,7 +283,7 @@
         <span class="star-slot" data-star-slot="3"><i class="starfish" aria-hidden="true"></i></span>
       </div>
 
-      <button class="next-btn" id="next-lvl-btn">Sonraki Adaya Yüz</button>
+      <button class="next-btn" id="next-lvl-btn">Sonraki Ada</button>
     </section>
   </div>
 
