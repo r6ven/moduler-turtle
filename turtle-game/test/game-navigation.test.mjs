@@ -60,7 +60,8 @@ test("felt menu binds separate actions and ships every local fabric asset", asyn
   assert.ok(files.has("felt/actions.webp") && files.has("felt/forest.webp"));
   for (const file of files) {
     const bytes = await readFile(new URL("../public/" + file, import.meta.url));
-    assert.equal(bytes.toString("ascii", 0, 4), file.endsWith(".woff") ? "wOFF" : "RIFF");
+    const magic = { woff: "wOFF", webp: "RIFF", svg: "<svg" };
+    assert.equal(bytes.toString("ascii", 0, 4), magic[file.split(".").pop()], file);
   }
 });
 

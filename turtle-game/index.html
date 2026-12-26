@@ -6,9 +6,9 @@
   <title>Zen Kaplumbağa · Keçe Ormanı</title>
   <meta name="theme-color" content="#293016" />
   <link rel="preload" href="/felt/title.webp" as="image" />
-  <link rel="preload" href="/felt/forest.webp" as="image" />
+  <link rel="preload" href="/felt/clearing.webp" as="image" />
 </head>
-<body>
+<body class="menu-open">
   <div
     id="loading-overlay"
     class="loading-overlay active"
@@ -80,7 +80,7 @@
 
   <div id="main-menu-overlay" class="active">
     <div id="auth-card" class="main-menu-card storybook-auth-menu">
-      <img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" />
+      <div class="felt-art"><img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" /></div>
       <div class="login-panel">
       <div class="auth-form">
         <input id="username-input" aria-label="Kullanıcı adı" class="auth-input" type="text" autocomplete="username" placeholder="Kullanıcı adı" maxlength="24" />
@@ -101,7 +101,7 @@
       </nav>
 
       <section id="story-mode-panel" class="menu-mode-panel" data-mode-panel="story">
-        <img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" />
+        <div class="felt-art"><img class="felt-title" src="/felt/title.webp" alt="Zen Kaplumbağa" /></div>
         <div class="story-actions">
           <button type="button" id="continue-game-btn">Devam Et</button>
           <button type="button" id="levels-btn">Bölümler</button>

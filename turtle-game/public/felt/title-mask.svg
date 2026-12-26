@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="786" viewBox="0 0 624 786">
+  <!-- Preserve the original embroidered lettering and mascot, floating on the
+       full-bleed clearing. The soft contour retains the edge of the wool. -->
+  <defs>
+    <filter id="fibres" x="-5%" y="-8%" width="110%" height="116%">
+      <feGaussianBlur stdDeviation="1.65"/>
+    </filter>
+    <filter id="moss" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <g fill="white" filter="url(#fibres)">
+    <path d="M57 326 Q12 294 36 260 Q49 241 78 233 Q81 185 116 170
+      Q136 157 167 162 Q180 93 271 111 Q298 114 321 137
+      Q371 107 417 142 Q437 158 441 173 Q467 161 502 175
+      Q548 183 543 237 Q586 244 589 286 Q595 326 573 348
+      Q589 388 549 398 Q522 404 488 382 Q453 422 400 402
+      Q365 383 336 402 Q295 419 244 389 Q209 375 165 401
+      Q104 424 67 384 Q48 362 57 326Z"/>
+    <path d="M154 670 Q142 656 155 633 Q163 576 210 540
+      Q171 525 178 490 Q183 458 229 451 L228 437
+      Q225 424 239 426 L244 440 Q265 431 278 449 L293 485
+      Q322 483 344 500 Q354 464 390 454 Q447 433 465 479
+      Q483 523 423 538 Q449 552 432 576 Q451 606 465 654
+      L457 662 L446 654 L449 678 L430 675 L425 687 L406 684
+      L393 694 Q385 710 356 710 Q340 740 293 726 L278 710
+      L220 698 Q211 720 175 712 Q153 702 166 680Z"/>
+  </g>
+  <ellipse cx="294" cy="708" rx="185" ry="36" fill="white" filter="url(#moss)"/>
+</svg>

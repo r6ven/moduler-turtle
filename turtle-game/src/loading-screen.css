@@ -1,6 +1,6 @@
 #loading-overlay {
   z-index: 10;
-  background: var(--forest);
+  background: var(--clearing);
   opacity: 1;
   transition: opacity .26s ease;
 }
@@ -9,12 +9,9 @@
   position: relative;
   margin: auto;
   width: min(82vw, 330px);
-  border-radius: 38px;
-  background: var(--cream);
-  padding: 18px 20px 26px;
-  outline: var(--seam);
-  outline-offset: -8px;
-  box-shadow: var(--shadow);
+  color: #fff6dc;
+  text-shadow: 0 1px 6px #190c03, 0 2px 2px #1c0d02;
+  filter: drop-shadow(0 4px 6px #2414059e);
   font-size: 19px;
 }
 [data-loading-turtle] { width: 175px; height: 142px; display: block; margin: auto; }

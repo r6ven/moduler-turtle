@@ -22,24 +22,46 @@ function exercise(game, hexToPixel) {
       rect.left >= -1 && rect.right <= innerWidth + 1 && element.contains(hit), selector + " unreachable " + [rect.left, rect.top, rect.width, rect.height, hit?.id].join(","));
     return element;
   };
+  const checkScene = selector => {
+    const panel = get(selector);
+    const box = panel.getBoundingClientRect();
+    const style = getComputedStyle(panel);
+    check(Math.abs(box.x) <= 1 && Math.abs(box.y) <= 1 &&
+      box.width >= innerWidth - 1 && box.height >= innerHeight - 1, selector + " does not fill viewport");
+    check(style.borderRadius === "0px" && style.boxShadow === "none" &&
+      !style.backgroundImage.includes("forest.webp"), selector + " has nested scenery");
+    check(getComputedStyle(get("#game-container")).backgroundImage === "none", "board mat under menu");
+    check(getComputedStyle(panel.parentElement).backgroundImage.includes("clearing.webp"), "menu scenery");
+  };
   game.finishStartupLoading = () => {};
   game.start();
   game.ui.loadingScreen.turtleAnimator.stop();
   get("#loading-overlay").classList.remove("active");
+  checkScene("#auth-card");
+  check(get("#auth-card img").naturalWidth > 0, "title missing");
   visible("#login-btn");
   visible("#register-btn");
   game.auth.hasCurrentUser = () => true;
   game.auth.getCurrentUsername = () => "test";
   game.openMenu();
+  checkScene("#game-menu-card");
+  game.ui.showLevelSelect([]);
+  checkScene(".level-select-card");
+  visible("#level-select-back-btn").click();
+  game.ui.showRecords();
+  checkScene(".records-card");
+  visible("#records-back-btn").click();
   visible(".player summary").click();
   visible("#logout-btn");
   visible(".player summary").click();
   visible("#levels-btn");
   visible("#records-btn");
   visible('[data-menu-mode="endless"]').click();
+  checkScene("#game-menu-card");
   check(get("#endless-mode-panel").offsetWidth, "Sprint panel is hidden");
   get('[data-menu-mode="story"]').click();
   visible("#continue-game-btn").click();
+  check(getComputedStyle(get("#game-container")).backgroundImage.includes("forest.webp"), "board mat missing");
   visible("#menu-btn");
   visible("#sound-toggle").click();
   check(get("#sound-toggle").getAttribute("aria-pressed") === "false", "sound");
@@ -64,13 +86,13 @@ function exercise(game, hexToPixel) {
   visible("#continue-game-btn");
 }
 
-test("Chrome exercises the felt menu, board and tutorial at four viewport sizes",
+test("Chrome exercises the felt menu, board and tutorial at six viewport sizes",
   { skip: !chrome && !process.env.GITHUB_ACTIONS, timeout: 90000 }, async () => {
     assert.ok(chrome, "Chrome is required on the Ubuntu CI runner");
     const { build, preview } = await import("vite");
     const temp = await mkdtemp(join(tmpdir(), "felt-check-"));
     const outDir = join(temp, "dist");
-    const sizes = [[360, 640], [390, 844], [844, 390], [1440, 900]];
+    const sizes = [[360, 640], [390, 844], [691, 1379], [768, 1024], [844, 390], [1440, 900]];
     let server;
     try {
       const config = { configFile: false, logLevel: "error", build: { outDir } };
